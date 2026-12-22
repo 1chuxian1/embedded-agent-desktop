@@ -22,17 +22,17 @@ type Link = ReturnType<WindowsShortcutShell['readShortcutLink']>
 
 it('points this installation\'s shortcuts at the chosen icon and leaves every other shortcut alone', () => {
   const root = temporary()
-  const program = join(root, 'Programs', 'DSH NEXT', 'DSH NEXT.exe')
-  const unpacked = join(root, 'Programs', 'DSH NEXT', 'resources', 'app.asar.unpacked', 'build')
+  const program = join(root, 'Programs', 'embedded-agent Desktop', 'embedded-agent Desktop.exe')
+  const unpacked = join(root, 'Programs', 'embedded-agent Desktop', 'resources', 'app.asar.unpacked', 'build')
   const dark = file(join(unpacked, 'app-icon-dark.ico'), 'dark')
   const classic = file(join(unpacked, 'classic', 'app-icon.ico'), 'classic')
   const desktop = join(root, 'Desktop'), menu = join(root, 'Start Menu'), pins = join(root, 'TaskBar')
-  const installer = join(desktop, 'DSH NEXT.lnk')
-  const startMenu = join(menu, 'DSH NEXT.lnk')
-  const pinned = join(pins, 'DSH NEXT.lnk')
-  const userMade = join(desktop, 'DSH NEXT.exe - 快捷方式.lnk')
-  const picked = join(desktop, 'DSH NEXT (mine).lnk')
-  const elsewhere = join(desktop, 'DSH NEXT old.lnk')
+  const installer = join(desktop, 'embedded-agent Desktop.lnk')
+  const startMenu = join(menu, 'embedded-agent Desktop.lnk')
+  const pinned = join(pins, 'embedded-agent Desktop.lnk')
+  const userMade = join(desktop, 'embedded-agent Desktop.exe - 快捷方式.lnk')
+  const picked = join(desktop, 'embedded-agent Desktop (mine).lnk')
+  const elsewhere = join(desktop, 'embedded-agent Desktop old.lnk')
   const unrelated = join(desktop, 'Notes.lnk')
   const links = new Map<string, Link>([
     // The installer sets the program as the icon; Windows copies its shortcut for a pin.
@@ -43,12 +43,12 @@ it('points this installation\'s shortcuts at the chosen icon and leaves every ot
     [userMade, { target: program }],
     // The user picked this icon, and this shortcut starts another installation.
     [picked, { target: program, icon: join(root, 'Icons', 'mine.ico'), iconIndex: 0 }],
-    [elsewhere, { target: join(root, 'Old', 'DSH NEXT.exe'), icon: join(root, 'Old', 'DSH NEXT.exe'), iconIndex: 0 }],
+    [elsewhere, { target: join(root, 'Old', 'embedded-agent Desktop.exe'), icon: join(root, 'Old', 'embedded-agent Desktop.exe'), iconIndex: 0 }],
     [unrelated, { target: program, icon: program, iconIndex: 0 }],
   ])
   for (const path of links.keys()) file(path)
-  file(join(desktop, 'DSH NEXT.txt'))
-  file(join(desktop, 'DSH NEXT broken.lnk'))
+  file(join(desktop, 'embedded-agent Desktop.txt'))
+  file(join(desktop, 'embedded-agent Desktop broken.lnk'))
   const read = vi.fn((path: string): Link => {
     const link = links.get(path)
     if (link === undefined) throw new Error('Failed to read shortcut link')
@@ -59,21 +59,21 @@ it('points this installation\'s shortcuts at the chosen icon and leaves every ot
     return true
   })
   const shell: WindowsShortcutShell = { readShortcutLink: read, writeShortcutLink: write }
-  const sync = (icon: string) => syncWindowsShortcuts({ icon, ours: [dark, classic], execPath: program, name: 'DSH NEXT',
+  const sync = (icon: string) => syncWindowsShortcuts({ icon, ours: [dark, classic], execPath: program, name: 'embedded-agent Desktop',
     directories: [desktop, menu, pins, desktop, join(root, 'Missing')], shell })
   const ours = [installer, startMenu, pinned, userMade].sort()
 
   // The default in a light theme is what the installer made.
   expect(sync(program)).toEqual({ changed: [], failed: [] })
   // Only shortcuts named after the app are resolved, each folder once.
-  expect(read.mock.calls.map(([path]) => path).sort()).toEqual([...ours, picked, elsewhere, join(desktop, 'DSH NEXT broken.lnk')].sort())
+  expect(read.mock.calls.map(([path]) => path).sort()).toEqual([...ours, picked, elsewhere, join(desktop, 'embedded-agent Desktop broken.lnk')].sort())
   expect(write).not.toHaveBeenCalled()
 
   expect([...sync(classic).changed].sort()).toEqual(ours)
   expect(write).toHaveBeenCalledWith(installer, 'update', { target: program, icon: classic, iconIndex: 0 })
   for (const path of ours) expect(links.get(path)).toMatchObject({ icon: classic, iconIndex: 0 })
   expect(links.get(picked)!.icon).toBe(join(root, 'Icons', 'mine.ico'))
-  expect(links.get(elsewhere)!.icon).toBe(join(root, 'Old', 'DSH NEXT.exe'))
+  expect(links.get(elsewhere)!.icon).toBe(join(root, 'Old', 'embedded-agent Desktop.exe'))
   expect(links.get(unrelated)!.icon).toBe(program)
   // The next launch finds nothing left to do.
   write.mockClear()
@@ -111,8 +111,8 @@ it('looks on both desktops and Start menus and among the taskbar, Start and jump
 })
 
 const PACKAGED = `[Desktop Entry]
-Name=DSH NEXT
-Exec="/opt/DSH NEXT/dsh-desktop-next" %U
+Name=embedded-agent Desktop
+Exec="/opt/embedded-agent Desktop/dsh-desktop-next" %U
 Terminal=false
 Type=Application
 Icon=dsh-desktop-next
@@ -130,12 +130,12 @@ it('shows another icon through a marked per-user copy of the package\'s desktop 
   const root = temporary()
   const system = join(root, 'usr', 'share')
   file(join(system, 'applications', 'dsh-desktop-next.desktop'), PACKAGED)
-  const unpacked = join(root, 'opt', 'DSH NEXT', 'resources', 'app.asar.unpacked', 'build')
+  const unpacked = join(root, 'opt', 'embedded-agent Desktop', 'resources', 'app.asar.unpacked', 'build')
   const classic = file(join(unpacked, 'classic', 'app-icon.png'), 'classic')
   const dark = file(join(unpacked, 'app-icon-dark.png'), 'dark')
   const home = join(root, 'home')
   const env = { XDG_DATA_DIRS: `${join(root, 'usr', 'local', 'share')}:${system}` }
-  const program = '/opt/DSH NEXT/dsh-desktop-next'
+  const program = '/opt/embedded-agent Desktop/dsh-desktop-next'
   const sync = (image: string | undefined, label = 'classic', overrides: Partial<Parameters<typeof syncLinuxDesktopEntry>[0]> = {}) =>
     syncLinuxDesktopEntry({ image, label, execPath: program, desktopId: 'dsh-desktop-next.desktop', home, env, ...overrides })
   const copy = join(home, '.local', 'share', 'applications', 'dsh-desktop-next.desktop')
@@ -145,15 +145,15 @@ it('shows another icon through a marked per-user copy of the package\'s desktop 
   expect(sync(classic)).toEqual({ changed: [copy], failed: [] })
   // Only the [Desktop Entry] group changes, localized icons included; TryExec hides the copy once the package is gone.
   expect(readFileSync(copy, 'utf8')).toBe(`[Desktop Entry]
-Name=DSH NEXT
-Exec="/opt/DSH NEXT/dsh-desktop-next" %U
+Name=embedded-agent Desktop
+Exec="/opt/embedded-agent Desktop/dsh-desktop-next" %U
 Terminal=false
 Type=Application
 StartupWMClass=dsh-desktop-next
 Comment=Agentic coding desktop for the DeepSeek Harness (Next)
 Categories=Development;
 Icon=${classic}
-TryExec=/opt/DSH NEXT/dsh-desktop-next
+TryExec=/opt/embedded-agent Desktop/dsh-desktop-next
 ${DESKTOP_ENTRY_MARKER}=classic
 
 [Desktop Action new-window]
@@ -179,7 +179,7 @@ Icon=dsh-desktop-next
   expect(existsSync(copy)).toBe(false)
 
   // A copy the user keeps, such as a menu editor's, is theirs.
-  file(copy, PACKAGED.replace('Name=DSH NEXT', 'Name=My DSH'))
+  file(copy, PACKAGED.replace('Name=embedded-agent Desktop', 'Name=My DSH'))
   expect(sync(classic)).toEqual({ changed: [], failed: [] })
   expect(sync(undefined)).toEqual({ changed: [], failed: [] })
   expect(readFileSync(copy, 'utf8')).toContain('Name=My DSH')
@@ -194,7 +194,7 @@ Icon=dsh-desktop-next
 it('follows a package entry that changed and reads an unquoted program', () => {
   const root = temporary()
   const system = join(root, 'share')
-  const entry = file(join(system, 'applications', 'dsh-desktop-next.desktop'), PACKAGED.replace('"/opt/DSH NEXT/dsh-desktop-next" %U', '/opt/dsh/dsh-desktop-next %U'))
+  const entry = file(join(system, 'applications', 'dsh-desktop-next.desktop'), PACKAGED.replace('"/opt/embedded-agent Desktop/dsh-desktop-next" %U', '/opt/dsh/dsh-desktop-next %U'))
   const image = file(join(root, 'classic.png'), 'classic')
   const home = join(root, 'home')
   const sync = () => syncLinuxDesktopEntry({ image, label: 'classic', execPath: '/opt/dsh/dsh-desktop-next', desktopId: 'dsh-desktop-next.desktop',

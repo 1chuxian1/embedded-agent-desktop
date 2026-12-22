@@ -1,4 +1,4 @@
-/** Durable size, position and maximized state for the one DSH NEXT main window. */
+/** Durable size, position and maximized state for the one embedded-agent Desktop main window. */
 import { join } from 'node:path'
 import { atomicJson, readPrivateFile } from './private-files.ts'
 

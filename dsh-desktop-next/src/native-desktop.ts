@@ -112,7 +112,7 @@ export class NativeDesktop {
     ))
     if (!this.available) return
     const state = this.options.state()
-    this.tray!.setToolTip(`DSH NEXT · ${state.selected} · ${state.phase}${state.updates && state.updates.phase !== 'idle' ? ` · ${updateLabel(state.updates, this.options.language())}` : ''}`)
+    this.tray!.setToolTip(`embedded-agent Desktop · ${state.selected} · ${state.phase}${state.updates && state.updates.phase !== 'idle' ? ` · ${updateLabel(state.updates, this.options.language())}` : ''}`)
     if (process.platform === 'darwin') {
       const progress = state.updates
       this.tray!.setTitle(progress?.phase === 'downloading'
@@ -187,8 +187,8 @@ export class NativeDesktop {
     if (!Notification.isSupported()) { onSelect(); return }
     const zh = this.options.language().toLowerCase().startsWith('zh')
     const notification = new Notification({
-      title: 'DSH NEXT',
-      body: zh ? `发现新版本 v${version}，点击下载更新。` : `DSH NEXT v${version} is available. Click to download the update.`,
+      title: 'embedded-agent Desktop',
+      body: zh ? `发现新版本 v${version}，点击下载更新。` : `embedded-agent Desktop v${version} is available. Click to download the update.`,
     })
     this.notifications.add(notification)
     notification.once('click', () => { this.options.show(); onSelect() })

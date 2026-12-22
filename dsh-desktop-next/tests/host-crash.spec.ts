@@ -56,7 +56,7 @@ it('names hoisted and packaged packages without versions, skips other lines and 
     'Error: boom',
     '    at run (/profile/node_modules/dshmarket/lib/cli.js:1:1)',
     'not a frame /profile/node_modules/ignored/lib/x.js',
-    '    at boot (/Applications/DSH NEXT.app/Contents/Resources/app.asar/node_modules/@deepseek-ai/dsh-web-app/lib/index.js:2:2)',
+    '    at boot (/Applications/embedded-agent Desktop.app/Contents/Resources/app.asar/node_modules/@deepseek-ai/dsh-web-app/lib/index.js:2:2)',
     '    at again (/profile/node_modules/dshmarket/lib/cli.js:3:3)',
     ...Array.from({ length: 10 }, (_, index) => `    at f${String(index)} (/profile/node_modules/package-${String(index)}/index.js:1:1)`),
   ].join('\n')

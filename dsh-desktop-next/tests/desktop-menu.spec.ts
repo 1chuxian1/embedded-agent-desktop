@@ -16,7 +16,7 @@ it('keeps the original tray tool order, direct recovery actions and Profile crea
   const show = vi.fn()
   const menu = desktopMenu(state, 'zh-CN', show, run)
   expect(menu.filter(item => item.type !== 'separator').map(item => item.label)).toEqual([
-    '打开 DSH NEXT', '热重载', '退出并重启', '打开 DSH 终端', '导出诊断信息…', '进入安全模式…',
+    '打开 embedded-agent Desktop', '热重载', '退出并重启', '打开 DSH 终端', '导出诊断信息…', '进入安全模式…',
     'Profile：desktop', '设置…', '恢复助手…', '退出',
   ])
   const profiles = menu.find(item => item.label === 'Profile：desktop')!.submenu
@@ -68,7 +68,7 @@ it('preserves application arguments while replacing one-shot launch modes', () =
 })
 
 it('hands an AppImage relaunch to a detached shell instead of Electron\'s relauncher', () => {
-  const appImage = '/home/user/Apps/DSH-NEXT.AppImage'
+  const appImage = '/home/user/Apps/embedded-agent-Desktop.AppImage'
   const relaunches: Array<{ args: string[] }> = []
   const spawns: unknown[][] = []
   const child = { on: vi.fn(), unref: vi.fn() }
@@ -88,7 +88,7 @@ it('hands an AppImage relaunch to a detached shell instead of Electron\'s relaun
 })
 
 it('waits for an extracting AppImage runtime and restarts extracted', () => {
-  const appImage = '/home/user/Apps/DSH-NEXT.AppImage'
+  const appImage = '/home/user/Apps/embedded-agent-Desktop.AppImage'
   const spawns: unknown[][] = []
   const spawn = ((...call: unknown[]) => { spawns.push(call); return { on: vi.fn(), unref: vi.fn() } }) as unknown as RelaunchSpawn
   const env = { APPIMAGE: appImage, APPDIR: '/tmp/appimage_extracted_0123abcd' }
@@ -108,7 +108,7 @@ it('leaves search paths alone outside an AppImage mount', () => {
 })
 
 it('restarts a macOS app that LaunchServices started through LaunchServices once this process exits (#1515)', () => {
-  const executable = '/Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT'
+  const executable = '/Applications/embedded-agent Desktop.app/Contents/MacOS/embedded-agent Desktop'
   const relaunches: Array<{ args: string[] }> = []
   const spawns: unknown[][] = []
   const child = { on: vi.fn(), unref: vi.fn() }
@@ -116,7 +116,7 @@ it('restarts a macOS app that LaunchServices started through LaunchServices once
   const app = { relaunch: (options: { args: string[] }) => { relaunches.push(options) } }
   const env = { __CFBundleIdentifier: 'ai.deepseek.dsh.desktop.next', PATH: '/usr/bin:/bin' }
   relaunchApp(app, ['--example=value'], { env, platform: 'darwin', pid: 42, executable, spawn })
-  expect(spawns).toEqual([['/bin/sh', ['-c', MAC_RELAUNCH_SCRIPT, '42', '/Applications/DSH NEXT.app', executable, '--example=value'],
+  expect(spawns).toEqual([['/bin/sh', ['-c', MAC_RELAUNCH_SCRIPT, '42', '/Applications/embedded-agent Desktop.app', executable, '--example=value'],
     { detached: true, stdio: 'ignore', env }]])
   expect(child.on).toHaveBeenCalledWith('error', expect.any(Function))
   expect(child.unref).toHaveBeenCalledOnce()

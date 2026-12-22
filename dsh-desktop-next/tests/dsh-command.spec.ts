@@ -18,8 +18,8 @@ it('leaves every other launch to the desktop', () => {
   expect(dshCommandArguments([executable, '--next-safe-mode', 'dsh'], 'linux', false)).toBeUndefined()
   expect(dshCommandArguments([executable, 'dsh-app://app/'], 'linux', false)).toBeUndefined()
   expect(dshCommandArguments(['/repo/node_modules/electron/dist/electron', '/repo/dsh-desktop-next'], 'linux', true)).toBeUndefined()
-  expect(dshCommandArguments(['/Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT', 'dsh'], 'darwin', false)).toBeUndefined()
-  expect(dshCommandArguments(['C:\\Program Files\\DSH NEXT\\DSH NEXT.exe', 'dsh'], 'win32', false)).toBeUndefined()
+  expect(dshCommandArguments(['/Applications/embedded-agent Desktop.app/Contents/MacOS/embedded-agent Desktop', 'dsh'], 'darwin', false)).toBeUndefined()
+  expect(dshCommandArguments(['C:\\Program Files\\embedded-agent Desktop\\embedded-agent Desktop.exe', 'dsh'], 'win32', false)).toBeUndefined()
 })
 
 it('runs the packaged CLI in Node mode on the desktop data directory and selected Profile', () => {

@@ -83,11 +83,11 @@ describe('macOS smoke verification', () => {
     const commands: Command[] = []
     const options = nextMacVerification(false, '/repo/dist/mac-smoke', { DSH_MAC_SMOKE_ARCH: 'arm64', DSH_MAC_SMOKE_TARGET: 'dir' },
       (command, args) => { commands.push([command, ...args]) })
-    const app = join('/repo/dist/mac-smoke', 'mac-arm64', 'DSH NEXT.app')
+    const app = join('/repo/dist/mac-smoke', 'mac-arm64', 'embedded-agent Desktop.app')
     expect(verifyMacRelease({ ...options, verifyRuntime: () => undefined }).appPath).toBe(app)
     expect(commands.map(([command]) => command)).not.toContain('hdiutil')
-    expect(commands).toContainEqual(['lipo', join(app, 'Contents', 'MacOS', 'DSH NEXT'), '-verify_arch', 'arm64'])
-    expect(commands).not.toContainEqual(['lipo', join(app, 'Contents', 'MacOS', 'DSH NEXT'), '-verify_arch', 'x86_64'])
+    expect(commands).toContainEqual(['lipo', join(app, 'Contents', 'MacOS', 'embedded-agent Desktop'), '-verify_arch', 'arm64'])
+    expect(commands).not.toContainEqual(['lipo', join(app, 'Contents', 'MacOS', 'embedded-agent Desktop'), '-verify_arch', 'x86_64'])
     expect(commands).toContainEqual(['lipo', join(app, 'Contents', 'Resources', 'app.asar.unpacked', 'node_modules', 'fixture-native', 'bin', 'uv'), '-verify_arch', 'arm64'])
   })
 
@@ -109,7 +109,7 @@ describe('macOS smoke verification', () => {
   it('leaves out the Gatekeeper and stapler checks only for a drill build signed without notarization', () => {
     const commands: Command[] = []
     const record = (command: string, args: readonly string[]) => { commands.push([command, ...args]) }
-    const dmg = { arch: 'arm64' as const, path: '/repo/dist/mac-release/DSH-NEXT-2.0.22-next.1-arm64.dmg' }
+    const dmg = { arch: 'arm64' as const, path: '/repo/dist/mac-release/embedded-agent-Desktop-2.0.22-next.1-arm64.dmg' }
     const drill = nextMacVerification(true, '/repo/dist/mac-release', { DSH_MAC_SKIP_NOTARIZATION: '1' }, record, dmg)
     drill.run('spctl', ['--assess', '--type', 'execute', '/app'])
     drill.run('xcrun', ['stapler', 'validate', '/app'])

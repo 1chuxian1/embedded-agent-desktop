@@ -128,7 +128,7 @@ try {
   }
   await openShell()
   assert.notEqual(await shell.evaluate(element => getComputedStyle(element).getPropertyValue('--spacing').trim()), '')
-  assert.match(await shell.locator('h1').innerText(), /DSH NEXT/)
+  assert.match(await shell.locator('h1').innerText(), /embedded-agent Desktop/)
   // The first page offers the classic icon; the choice is saved at once and the wordmark follows it.
   const whale = () => shell.locator('.next-onboarding-whale').evaluate(node => node.style.maskImage)
   assert.equal(await shell.getByRole('radio', { name: '默认', exact: true }).isChecked(), true)

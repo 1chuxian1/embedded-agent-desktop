@@ -1076,7 +1076,7 @@ it('explains the first Windows GPU launch failure in a native dialog, records it
     app.emit('child-process-gone', {}, gpu)
     expect(dialog.showMessageBoxSync).toHaveBeenCalledOnce()
     const options = vi.mocked(dialog.showMessageBoxSync).mock.calls[0]![0]
-    expect(options).toMatchObject({ type: 'error', title: 'DSH NEXT 无法启动', buttons: ['退出'], noLink: true })
+    expect(options).toMatchObject({ type: 'error', title: 'embedded-agent Desktop 无法启动', buttons: ['退出'], noLink: true })
     expect(options.message).toContain('GPU 进程')
     expect(options.detail).toContain('以普通权限自动重新启动没有成功')
     expect(options.detail).toContain('「以管理员身份运行此程序」')
@@ -1100,7 +1100,7 @@ it('starts local-only Crashpad before any window and turns renderer and child fa
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
     const { app } = await import('electron')
-    expect(fixture.crashStart).toHaveBeenCalledExactlyOnceWith({ productName: 'DSH NEXT', uploadToServer: false, globalExtra: expect.objectContaining({ appVersion: expect.any(String) }) })
+    expect(fixture.crashStart).toHaveBeenCalledExactlyOnceWith({ productName: 'embedded-agent Desktop', uploadToServer: false, globalExtra: expect.objectContaining({ appVersion: expect.any(String) }) })
     // Safe Mode swaps userData for disposable state; dumps stay beside the normal launch.
     expect(fixture.appPaths.get('crashDumps')).toBe(join(home, 'electron-user-data', 'Crashpad'))
     expect(fixture.memory.start).toHaveBeenCalledOnce()
@@ -1423,7 +1423,7 @@ it('retains the Host when hiding to tray, restores the window, keeps failed-Host
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
     const window = fixture.windows[0]
     const tray = fixture.trays[0]
-    expect(tray.menu[0].label).toBe('打开 DSH NEXT')
+    expect(tray.menu[0].label).toBe('打开 embedded-agent Desktop')
     expect(tray.menu.at(-1).accelerator).toBe('CmdOrCtrl+Q')
     expect(tray.menu.some((item: any) => item.accelerator === 'CmdOrCtrl+,')).toBe(true)
     const preventDefault = vi.fn()
@@ -1473,9 +1473,9 @@ it('retains the Host when hiding to tray, restores the window, keeps failed-Host
     expect(() => takeSettings({ sender: controls.webContents, senderFrame: controls.webContents.mainFrame })).toThrow('Rejected')
     fixture.phase = 'ready'
     fixture.handlers.get('dsh-next:locale')!({ ...sender, senderFrame: {} }, 'en')
-    expect(tray.menu[0].label).toBe('打开 DSH NEXT')
+    expect(tray.menu[0].label).toBe('打开 embedded-agent Desktop')
     fixture.handlers.get('dsh-next:locale')!(sender, 'en')
-    expect(tray.menu[0].label).toBe('Open DSH NEXT')
+    expect(tray.menu[0].label).toBe('Open embedded-agent Desktop')
     const { app, dialog, systemPreferences, desktopCapturer } = await import('electron')
     const previousUrl = controls.webContents.mainFrame.url
     expect((await fixture.onPermission!('query', 'screen')).status).not.toBe('granted')
@@ -2749,7 +2749,7 @@ it.each([
       app.quit()
       await vi.waitFor(() => expect(fixture.diagnosticAppend).toHaveBeenCalledWith({ source: 'electron', event: 'quit.cancelled' }))
       // No owner window: the box is its own top-level window, and macOS is activated so that it shows in front.
-      expect(vi.mocked(dialog.showMessageBox).mock.calls).toEqual([[{ type: 'warning', title: 'DSH NEXT', message: '退出 DSH NEXT？',
+      expect(vi.mocked(dialog.showMessageBox).mock.calls).toEqual([[{ type: 'warning', title: 'embedded-agent Desktop', message: '退出 embedded-agent Desktop？',
         detail, buttons: ['退出', '取消'], defaultId: 0, cancelId: 1, noLink: true }]])
       expect(app.focus).toHaveBeenCalledWith({ steal: true })
       expect(fixture.close).not.toHaveBeenCalled()
@@ -2780,7 +2780,7 @@ it('shows the Windows task dialog with the chosen app icon, and quits from it on
     // A second request joins the open decision instead of stacking another box.
     app.quit()
     expect(vi.mocked(dialog.showMessageBox).mock.calls[0]).toEqual([{ type: 'none', icon: expect.objectContaining({ path: expect.stringMatching(/[\\/]build[\\/]app-icon\.ico$/) }),
-      title: 'DSH NEXT', message: '退出 DSH NEXT？', detail: '当前正在运行的任务将会中断', buttons: ['退出', '取消'], defaultId: 0, cancelId: 1, noLink: true }])
+      title: 'embedded-agent Desktop', message: '退出 embedded-agent Desktop？', detail: '当前正在运行的任务将会中断', buttons: ['退出', '取消'], defaultId: 0, cancelId: 1, noLink: true }])
     expect(app.focus).not.toHaveBeenCalled()
     answer({ response: 0, checkboxChecked: false })
     await vi.waitFor(() => expect(fixture.close).toHaveBeenCalledOnce())
@@ -2800,7 +2800,7 @@ it.each([1, 0])('asks once, in its own words, before Quit and Restart interrupts
     const { app, command, dialog } = await launchForQuit('darwin', { activeTasks: true, scheduledTasks: false })
     vi.mocked(dialog.showMessageBox).mockResolvedValueOnce({ response, checkboxChecked: false })
     await command({ type: 'restart-app' })
-    expect(vi.mocked(dialog.showMessageBox).mock.calls).toEqual([[expect.objectContaining({ message: '退出并重启 DSH NEXT？',
+    expect(vi.mocked(dialog.showMessageBox).mock.calls).toEqual([[expect.objectContaining({ message: '退出并重启 embedded-agent Desktop？',
       detail: '当前正在运行的任务将会中断', buttons: ['退出并重启', '取消'] })]])
     if (response === 1) {
       expect(fixture.close).not.toHaveBeenCalled()
@@ -2835,7 +2835,7 @@ it('asks once before installing an update interrupts work, and leaves the update
     vi.mocked(dialog.showMessageBox).mockResolvedValueOnce({ response: 1, checkboxChecked: false })
     await command({ type: 'install-update' })
     expect(stage).not.toHaveBeenCalled()
-    expect(vi.mocked(dialog.showMessageBox).mock.calls).toEqual([[{ type: 'warning', title: 'DSH NEXT', message: '安装更新并重启 DSH NEXT？',
+    expect(vi.mocked(dialog.showMessageBox).mock.calls).toEqual([[{ type: 'warning', title: 'embedded-agent Desktop', message: '安装更新并重启 embedded-agent Desktop？',
       detail: '当前正在运行的任务将会中断，且应用关闭期间，定时任务不会运行', buttons: ['安装并重启', '取消'], defaultId: 0, cancelId: 1, noLink: true }]])
     await command({ type: 'install-update' })
     expect(stage).toHaveBeenCalledOnce()
@@ -3133,7 +3133,7 @@ it('shows a non-fatal copyable dialog instead of opening recovery when shell.ope
     expect(vi.mocked(dialog.showMessageBox).mock.calls[0]![0]).toBe(main)
     expect(vi.mocked(dialog.showMessageBox).mock.calls[0]!.at(-1)).toMatchObject({
       type: 'warning',
-      title: 'DSH NEXT',
+      title: 'embedded-agent Desktop',
       message: '无法在默认浏览器中打开链接',
       buttons: ['复制链接', '关闭'],
       detail: expect.stringContaining('0x483'),

@@ -53,8 +53,8 @@ function runPackagedNode(path: string, args: readonly string[], timeout: number,
 }
 
 async function verifyFinalArtifacts(result: { outDir: string }): Promise<string[]> {
-  const paths = ['mac/DSH NEXT.app/Contents/MacOS/DSH NEXT', 'mac-arm64/DSH NEXT.app/Contents/MacOS/DSH NEXT',
-    'mac-universal/DSH NEXT.app/Contents/MacOS/DSH NEXT', `${windowsUnpackedDirectory()}/DSH NEXT.exe`, 'linux-unpacked/dsh-desktop-next',
+  const paths = ['mac/embedded-agent Desktop.app/Contents/MacOS/embedded-agent Desktop', 'mac-arm64/embedded-agent Desktop.app/Contents/MacOS/embedded-agent Desktop',
+    'mac-universal/embedded-agent Desktop.app/Contents/MacOS/embedded-agent Desktop', `${windowsUnpackedDirectory()}/embedded-agent Desktop.exe`, 'linux-unpacked/dsh-desktop-next',
     'linux-arm64-unpacked/dsh-desktop-next']
   // A macOS release packages one CPU after another into the same output directory, and each run verifies the
   // application it packaged, which afterPack has checked: macOS packages always pass through afterPack.

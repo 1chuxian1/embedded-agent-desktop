@@ -50,7 +50,7 @@ export function desktopNonGuiRequest(
   // Explicit protocol links (e.g. `dsh://v1/tokens/login`) are always user-intended GUI activations.
   if (flags.some(argument => /^dsh:\/\//iu.test(argument))) return undefined
   // Check background Node re-entry before `--version`/`--help` so a script like
-  // `DSH NEXT.exe .../stdio.js --version` that lost ELECTRON_RUN_AS_NODE is never mistaken for a shell version query.
+  // `embedded-agent Desktop.exe .../stdio.js --version` that lost ELECTRON_RUN_AS_NODE is never mistaken for a shell version query.
   if (isDesktopBackgroundNodeRequest(['', ...flags])) return 'background-node'
   if (flags.some(argument => VERSION_ARGUMENTS.has(argument))) return 'version'
   if (flags.some(argument => HELP_ARGUMENTS.has(argument))) return 'help'

@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createSandboxLaunchReporter, gpuLaunchFailure, lowIntegrityLaunchDialog, rendererLaunchFailure, sandboxLaunchDialog, type SandboxLaunchContext } from '../src/sandbox-launch.ts'
 
-const EXECUTABLE = 'E:\\Program Files\\DSH NEXT\\DSH NEXT.exe'
+const EXECUTABLE = 'E:\\Program Files\\embedded-agent Desktop\\embedded-agent Desktop.exe'
 const GPU = { process: 'gpu', code: 18 } as const
 
 function dialog(overrides: Partial<SandboxLaunchContext> = {}) {
@@ -25,10 +25,10 @@ describe('sandbox launch failures', () => {
 describe('sandboxLaunchDialog', () => {
   it('tells an elevated user how to stop running as administrator, the code, and what --no-sandbox costs', () => {
     const text = dialog()
-    expect(text.title).toBe('DSH NEXT 无法启动')
+    expect(text.title).toBe('embedded-agent Desktop 无法启动')
     expect(text.message).toContain('GPU 进程')
     expect(text.detail).toContain('当前以管理员身份运行')
-    expect(text.detail).toContain('右键 DSH NEXT.exe 或它的快捷方式')
+    expect(text.detail).toContain('右键 embedded-agent Desktop.exe 或它的快捷方式')
     expect(text.detail).toContain('「以管理员身份运行此程序」')
     expect(text.detail).toContain('「用管理员身份运行」')
     expect(text.detail).toContain(`程序位置：${EXECUTABLE}`)
@@ -58,7 +58,7 @@ describe('sandboxLaunchDialog', () => {
 
   it('writes English copy and covers renderer failures and other sandbox codes', () => {
     const text = dialog({ language: 'en', failure: { process: 'renderer', code: 20 } })
-    expect(text.title).toBe('DSH NEXT cannot start')
+    expect(text.title).toBe('embedded-agent Desktop cannot start')
     expect(text.message).toContain('renderer process')
     expect(text.detail).toContain('Run this program as an administrator')
     expect(text.detail).toContain('Error code: 20 (Chromium sandbox launch result)')
@@ -79,7 +79,7 @@ describe('createSandboxLaunchReporter', () => {
     })
     expect(() => report(GPU)).toThrow('dialog failed')
     report({ process: 'renderer', code: 18 })
-    expect(calls).toEqual(['record gpu 18 undefined', 'show DSH NEXT cannot start', 'exit'])
+    expect(calls).toEqual(['record gpu 18 undefined', 'show embedded-agent Desktop cannot start', 'exit'])
   })
 
   it('passes the elevation it read to the record and the dialog', () => {
@@ -96,12 +96,12 @@ describe('createSandboxLaunchReporter', () => {
 })
 
 describe('lowIntegrityLaunchDialog', () => {
-  const FOLDER = 'C:\\Users\\Zhou\\AppData\\Local\\Programs\\DSH NEXT'
-  const FILE = `${FOLDER}\\DSH NEXT.exe`
+  const FOLDER = 'C:\\Users\\Zhou\\AppData\\Local\\Programs\\embedded-agent Desktop'
+  const FILE = `${FOLDER}\\embedded-agent Desktop.exe`
 
   it('names the labeled folder and the command that gives it Medium integrity again', () => {
     const text = lowIntegrityLaunchDialog({ executable: FILE, labeled: FOLDER }, 'zh')
-    expect(text.title).toBe('DSH NEXT 无法启动')
+    expect(text.title).toBe('embedded-agent Desktop 无法启动')
     expect(text.message).toContain('低完整性级别')
     expect(text.detail).toContain(`标签来自：${FOLDER}`)
     expect(text.detail).toContain('工作区')
@@ -110,14 +110,14 @@ describe('lowIntegrityLaunchDialog', () => {
   })
 
   it('keeps the closing quote of a drive root', () => {
-    const text = lowIntegrityLaunchDialog({ executable: 'D:\\DSH\\DSH NEXT.exe', labeled: 'D:\\' }, 'en')
+    const text = lowIntegrityLaunchDialog({ executable: 'D:\\DSH\\embedded-agent Desktop.exe', labeled: 'D:\\' }, 'en')
     expect(text.detail).toContain('icacls "D:\\\\" /setintegritylevel "(OI)(CI)Medium" /T /C /Q')
   })
 
   it('tells a user whose program carries no label to start it normally', () => {
     const text = lowIntegrityLaunchDialog({ executable: FILE }, 'en')
-    expect(text.title).toBe('DSH NEXT cannot start')
-    expect(text.detail).toContain('a Low integrity process started DSH NEXT')
+    expect(text.title).toBe('embedded-agent Desktop cannot start')
+    expect(text.detail).toContain('a Low integrity process started embedded-agent Desktop')
     expect(text.detail).not.toContain('icacls')
   })
 })

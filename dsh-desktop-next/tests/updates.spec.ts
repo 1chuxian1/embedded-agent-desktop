@@ -117,12 +117,12 @@ it('polls on Linux without the installation UUID, notifies once and leaves the d
   expect(request).toHaveBeenCalledOnce()
 })
 it('recognizes a packaged Windows copy without the uninstaller Setup writes beside it as portable', () => {
-  const executable = 'D:\\Tools\\DSH NEXT\\DSH NEXT.exe'
+  const executable = 'D:\\Tools\\embedded-agent Desktop\\embedded-agent Desktop.exe'
   const probe = vi.fn((_path: string) => false)
   expect(isWindowsPortableCopy('win32', true, executable, probe)).toBe(true)
-  expect(probe).toHaveBeenCalledExactlyOnceWith('D:\\Tools\\DSH NEXT\\Uninstall DSH NEXT.exe')
-  const installed = 'C:\\Users\\user\\AppData\\Local\\Programs\\DSH NEXT\\DSH NEXT.EXE'
-  expect(isWindowsPortableCopy('win32', true, installed, path => path === 'C:\\Users\\user\\AppData\\Local\\Programs\\DSH NEXT\\Uninstall DSH NEXT.exe')).toBe(false)
+  expect(probe).toHaveBeenCalledExactlyOnceWith('D:\\Tools\\embedded-agent Desktop\\Uninstall embedded-agent Desktop.exe')
+  const installed = 'C:\\Users\\user\\AppData\\Local\\Programs\\embedded-agent Desktop\\embedded-agent Desktop.EXE'
+  expect(isWindowsPortableCopy('win32', true, installed, path => path === 'C:\\Users\\user\\AppData\\Local\\Programs\\embedded-agent Desktop\\Uninstall embedded-agent Desktop.exe')).toBe(false)
   // Development runs and the other platforms are never portable copies, and nothing is probed for them.
   for (const [platform, packaged] of [['win32', false], ['darwin', true], ['linux', true]] as const) {
     expect(isWindowsPortableCopy(platform, packaged, executable, probe)).toBe(false)
@@ -278,7 +278,7 @@ it('shows update status and controls on every platform, and sends Linux to the r
     renderToStaticMarkup(createElement(NextUpdateSettings, { state: { ...baseState, platform, updates }, language: 'zh-CN', run: vi.fn() }))
   const linuxHtml = render('linux', { phase: 'idle', installable: false })
   expect(linuxHtml).toContain('应用更新')
-  expect(linuxHtml).toContain('DSH NEXT · 2.0.20-next')
+  expect(linuxHtml).toContain('embedded-agent Desktop · 2.0.20-next')
   expect(linuxHtml).toMatch(/<button[^>]*>检查更新<\/button>/)
   expect(linuxHtml).not.toMatch(/<button[^>]*disabled/)
   expect(linuxHtml).toContain('Linux 版需要手动更新：在发布页下载与当前安装方式相同的安装包（deb、AppImage 或 tar.gz）。')
@@ -290,7 +290,7 @@ it('shows update status and controls on every platform, and sends Linux to the r
 
   const macHtml = render('darwin', { phase: 'idle', installable: false })
   expect(macHtml).toContain('应用更新')
-  expect(macHtml).toContain('DSH NEXT · 2.0.20-next')
+  expect(macHtml).toContain('embedded-agent Desktop · 2.0.20-next')
   expect(macHtml).toContain('检查更新')
   expect(macHtml).toContain('应用内安装更新需要使用 macOS 或 Windows 安装版。')
   expect(macHtml).not.toContain('Linux 版需要手动更新')

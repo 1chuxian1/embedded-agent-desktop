@@ -33,6 +33,8 @@ export const OFFICIAL_MARKET_PACKAGE = '@deepseek-ai/dsh-experimental-plugin-mar
 export interface Features { remoteControl: boolean; market: boolean; dshMarket?: boolean; officialMarket?: boolean }
 export interface OnboardingChoices { features: Features; computerUse: boolean }
 export const DEFAULT_FEATURES: Readonly<Features> = { remoteControl: false, market: false }
+/** Application-bundled plugins copied into every fresh profile on first seed. */
+const EMBEDDED_AGENT_SEED_BUNDLES = ['dsh-plugin-embedded-agent', 'dsh-plugin-embedded-agent-desktop'] as const
 
 interface ProfileManifest {
   dsh: {
@@ -49,6 +51,8 @@ interface ProfileManifest {
     /** One-time marker recording that Agent Bridge was enabled by default on desktop startup. */
     desktopNextAgentBridgeDefault?: number
     desktopNextOnboarding?: { version: number; outcome: 'completed' | 'skipped'; accountPending?: boolean }
+    /** One-time marker recording that the embedded-agent plugins were seeded into this profile. */
+    desktopNextEmbeddedAgentSeed?: number
     profile: { bundles: string[] }
   }
   [key: string]: unknown
@@ -146,7 +150,40 @@ export class NextProfiles {
     } else this.setFeatures(name, DEFAULT_FEATURES)
     this.migrateSchedule(name)
     this.retireUpstreamBundles(name)
+    this.seedBundledPlugins(name)
     return dir
+  }
+  /** Project the application-bundled embedded-agent plugins into the shared profile fallback and select them. */
+  private seedBundledPlugins(name: string): void {
+    const seedRoot = process.env.DSH_DESKTOP_SEED_DIR
+    if (seedRoot === undefined || seedRoot.length === 0) return
+    const manifest = this.manifest(name)
+    let changed = manifest.dsh.desktopNextEmbeddedAgentSeed !== 1
+    // pnpm rebuilds the Profile's own node_modules on every install and prunes
+    // packages it does not manage, so the bundles must live in the shared
+    // fallback directory that bundle resolution walks anyway. The link is
+    // re-ensured on every start so a pruned or stale link self-heals.
+    const sharedModules = join(this.home, 'profiles', 'node_modules')
+    for (const bundle of EMBEDDED_AGENT_SEED_BUNDLES) {
+      const source = join(seedRoot, bundle)
+      if (!existsSync(join(source, 'package.json'))) continue
+      const link = join(sharedModules, bundle)
+      const existing = lstatSync(link, { throwIfNoEntry: false })
+      if (existing && !existing.isSymbolicLink()) throw new Error(`embedded-agent seed link is occupied by an unmanaged package: ${link}`)
+      if (!existsSync(link)) {
+        mkdirSync(sharedModules, { recursive: true, mode: 0o700 })
+        if (existing) unlinkSync(link)
+        symlinkSync(source, link, 'junction')
+      }
+      if (!manifest.dsh.profile.bundles.includes(bundle)) {
+        manifest.dsh.profile.bundles.push(bundle)
+        changed = true
+      }
+    }
+    if (changed) {
+      manifest.dsh.desktopNextEmbeddedAgentSeed = 1
+      atomicJson(join(this.directory(name), 'package.json'), manifest)
+    }
   }
   create(name: string): string {
     const dir = this.directory(name)
@@ -156,6 +193,7 @@ export class NextProfiles {
     this.setFeatures(name, DEFAULT_FEATURES)
     this.migrateSchedule(name)
     this.retireUpstreamBundles(name)
+    this.seedBundledPlugins(name)
     return dir
   }
   /** Remove obsolete or rename migrated upstream bundle selections after a recovery backup; keep all user patches. */

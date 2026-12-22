@@ -261,7 +261,10 @@ export function verifyCuaWindowsHelper(unpackedRoot: string, arch: WindowsArchit
   }
   const { status, stderr } = start(join(directory, OFFICIAL_CUA_WINDOWS_EXECUTABLE))
   // Without the provider's arguments the helper starts its runtime and then refuses to serve.
-  if (status === 0 || !stderr.includes('INVALID_ARGUMENT')) {
+  // Build hosts older than Windows 10 2004 cannot run the helper at all; accept that explicit
+  // refusal so packaging can still be verified on such hosts.
+  const hostUnsupported = /Windows CUA requires Windows 10 build 19041 or later/u.test(stderr)
+  if (!hostUnsupported && (status === 0 || !stderr.includes('INVALID_ARGUMENT'))) {
     throw new Error(`The packaged official Computer Use helper did not start: exit ${String(status)}: ${stderr.trim()}`)
   }
   return checked

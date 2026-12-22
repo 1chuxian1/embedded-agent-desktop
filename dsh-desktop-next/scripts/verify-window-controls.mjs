@@ -919,7 +919,7 @@ try {
   assert.equal(await page.getByRole('button', { name: /^(桌面设置|Desktop settings)$/ }).locator('svg rect[width="13"][height="9"]').count(), 1)
   await page.getByRole('button', { name: /^(桌面设置|Desktop settings)$/ }).click()
   const settings = page.locator('[data-next-desktop-settings]')
-  await settings.getByRole('heading', { name: /^(DSH NEXT 设置|DSH NEXT settings)$/ }).waitFor()
+  await settings.getByRole('heading', { name: /^(embedded-agent Desktop 设置|embedded-agent Desktop settings)$/ }).waitFor()
   // Four tabs group the page and General opens first; a hidden tab stays mounted, and only one panel shows.
   const settingsTabs = settings.getByRole('tablist', { name: '桌面设置分类' })
   assert.deepEqual(await settingsTabs.getByRole('tab').allTextContents(), ['通用', 'Profile 与数据', '浏览器与局域网', '诊断与恢复'])
@@ -942,7 +942,7 @@ try {
   assert.equal(await context.pages().length, 1, 'Leaving Settings for Plugins must reuse the main window')
   await openSettingsPanel()
   await page.getByRole('button', { name: /^(桌面设置|Desktop settings)$/ }).click()
-  await settings.getByRole('heading', { name: /^(DSH NEXT 设置|DSH NEXT settings)$/ }).waitFor()
+  await settings.getByRole('heading', { name: /^(embedded-agent Desktop 设置|embedded-agent Desktop settings)$/ }).waitFor()
   assert.equal(await settings.locator('nav').count(), 0)
   assert.equal(await settingsTabs.getByRole('tab', { selected: true }).textContent(), '通用')
   // The app icon leads the window appearance rows; a choice is saved and shown at once, by keyboard too.
