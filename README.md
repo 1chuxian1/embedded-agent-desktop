@@ -22,7 +22,7 @@
 | `patches/`、`scripts/`、`assets/` | 上游工作区补丁、构建脚本与素材 |
 | `.gitignore` | 上游规则 + 种子目录忽略（`dsh-desktop-next/resources/embedded-agent/` 由构建时 `sync-seed.mjs` 从插件包生成，不入库） |
 
-相对上游的全部偏离（品牌替换、图标、便携数据目录、种子预置、CUA 构建放宽、hero 清理、版本号与更新源重定向）记录在姊妹仓库 `embedded-agent-dsh` 的 [`dsh-agent/docs/FORK.md`](https://github.com/1chuxian1/embedded-agent-dsh/blob/main/docs/FORK.md) 偏离账单（F-01 ~ F-11），上游升级时按该清单逐条重核。上游原文档（`docs/`、`README.en.md`、`README.zh.md`）保留，描述的是上游桌面壳本身的用法，仍是有效参考。
+相对上游的全部偏离（品牌替换、图标、便携数据目录、种子预置、CUA 构建放宽、hero 清理、版本号与更新源重定向、agent preset 人格替换）记录在姊妹仓库 `embedded-agent-dsh` 的 [`dsh-agent/docs/FORK.md`](https://github.com/1chuxian1/embedded-agent-dsh/blob/main/docs/FORK.md) 偏离账单（F-01 ~ F-12），上游升级时按该清单逐条重核。上游原文档（`docs/`、`README.en.md`、`README.zh.md`）保留，描述的是上游桌面壳本身的用法，仍是有效参考。
 
 ## 使用（终端用户）
 
@@ -49,8 +49,16 @@ powershell -File dsh-agent/app/scripts/build.ps1
 ## 版本策略
 
 - 版本号 `上游基线-next.N`：上游对齐时 base 段跟随上游、`.1` 重新计数；本项目自有迭代递增 `.N`。
-- 当前版本：`2.0.29-next.1`（上游基线 `v2.0.29-next`，DSH 内核 0.3.0-rc.3，Electron 44.11.5）。
+- 当前版本：`2.0.29-next.2`（上游基线 `v2.0.29-next`，DSH 内核 0.3.0-rc.3，Electron 44.11.5）。
 - 内核版本独立钉死在包内，升级桌面端不改变内核，除非显式对齐上游。
+
+## 作者与公众号
+
+作者：**石头AI工程笔记** —— 专注嵌入式 AI 开发与工程化实践：把 AI 写代码、查芯片手册、编译、烧录、调试串成可复用、可验证的工作流，并持续分享实操记录。
+
+![石头AI工程笔记 公众号二维码](assets/wechat-oa-qr.png)
+
+微信扫一扫，或搜一搜公众号「石头AI工程笔记」，一起交流嵌入式 AI 开发与本项目实践。
 
 ## 致谢
 

@@ -1,6 +1,6 @@
 {
   "name": "dsh-desktop-next",
-  "version": "2.0.29-next.1",
+  "version": "2.0.29-next.2",
   "private": true,
   "description": "embedded-agent Desktop: embedded firmware AI development and debugging workbench built on the DeepSeek Harness desktop shell.",
   "desktopName": "dsh-desktop-next.desktop",
