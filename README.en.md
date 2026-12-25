@@ -1,3 +1,40 @@
+<!-- Three-way entry, kept in sync with the profile page 1chuxian1/1chuxian1 -->
+
+## 🧭 First time here? Pick one of three
+
+| Who you are | Where to go |
+|:--|:--|
+| **Just want to use it** | **[embedded-agent Desktop](https://github.com/1chuxian1/embedded-agent-desktop/releases/latest)** (this repo) → download `embedded-agent-Desktop-*-x64-Setup.exe`, install and run; all 23 skills are bundled |
+| **Already have your own agent stack** | **[embedded-agent](https://github.com/1chuxian1/embedded-agent)** → 23 skills, install with `npx skills add https://github.com/1chuxian1/embedded-agent -g -y` into Claude Code / Codex / TRAE / Cursor |
+| **Want to fork, extend or package** | **[embedded-agent-dsh](https://github.com/1chuxian1/embedded-agent-dsh)** → DSH plugin bundle (`plugin/`) and brand/persona overlay (`overlay/`); the `FORK.md` deviation ledger is not published yet — request it via Issue |
+
+You are in **embedded-agent-desktop** — the ready-to-install build of the three repositories: skills come from `embedded-agent`, the plugin and packaging pipeline live in `embedded-agent-dsh`, and this repository only carries the desktop shell and the installer.
+
+<img src="assets/four-stage-loop.svg" alt="Four-stage loop: A hardware facts, B code generation, C build and flash, D debug and observe" width="680">
+
+The three repositories are three delivery forms of one thing: **the skills repo is the single source of truth**, the plugin packages them for DeepSeek Harness, and Desktop is the plugin plus a desktop shell shipped as an installer.
+A runnable minimal example lives in `embedded-agent`: **[examples/demo-project](https://github.com/1chuxian1/embedded-agent/tree/main/examples/demo-project)** — one STM32F103C8 demo board, schematic → ELF in three steps.
+
+All design notes and product demos are posted on the WeChat Official Account "石头AI工程笔记" (Stone AI Engineering Notes) — search that name in WeChat, or scan the QR code at the bottom.
+
+---
+
+## Fork notes
+
+This repository is a rebranded fork of [anywhere-labs/dsh-desktop](https://github.com/anywhere-labs/dsh-desktop) (MIT): the desktop shell comes from that upstream, while every functional customization is done through a standalone plugin and brand configuration. It is an independent community project, with no affiliation, partnership, or endorsement from DeepSeek or its affiliates.
+
+| Repository | Contents |
+|---|---|
+| [1chuxian1/embedded-agent](https://github.com/1chuxian1/embedded-agent) | 23 embedded development skills (a fork of [zhinkgit/embeddedskills](https://github.com/zhinkgit/embeddedskills)), including the runnable example [`examples/demo-project`](https://github.com/1chuxian1/embedded-agent/tree/main/examples/demo-project) |
+| [1chuxian1/embedded-agent-dsh](https://github.com/1chuxian1/embedded-agent-dsh) | DSH plugin bundle (`plugin/`) and brand/persona overlay (`overlay/`); packaging scripts and the `FORK.md` deviation ledger are not published yet (request them via Issue) |
+| This repository | Desktop shell fork (`dsh-desktop` monorepo + branding deviations), ships the standalone installer |
+
+All deviations from upstream (branding, icons, portable data directory, bundled seed plugins, relaxed CUA build check, hero cleanup, version scheme and update feed redirect, agent preset persona) are tracked in the `FORK.md` deviation ledger (F-01 to F-13), re-checked item by item on every upstream sync. The upstream documentation (`docs/`, `README.zh.md`) is kept and still describes the upstream shell itself.
+
+The packaging scripts (`dsh-agent/app/`) currently live only in the maintainer's workspace and are not part of the public repository; to build your own installer, follow the `FORK.md` deviations on top of upstream `dsh-desktop`, or open an Issue to request the scripts and the ledger.
+
+---
+
 <p align="center">
   <a href="https://dshdesktop.cn"><img src="assets/desktop-hero-en.png" alt="DSH Desktop, an open-source desktop client built on DeepSeek Harness" width="100%"></a>
 </p>
